@@ -11,6 +11,13 @@ use serde_json::{Value, json};
 
 const API: &str = "https://slack.com/api";
 
+/// Test seam: `TIDY_SLACK_API` overrides the base URL at client
+/// construction. Lets tests exercise real HTTP with zero credentials
+/// and zero external network.
+fn api_base() -> String {
+    std::env::var("TIDY_SLACK_API").unwrap_or_else(|_| API.to_string())
+}
+
 /// Error codes use the `<program>/<problem>` namespace. The user-facing
 /// next action follows the error groups in the TidyAgents glossary §6.
 #[derive(Debug, thiserror::Error)]
@@ -63,6 +70,7 @@ impl SlackError {
 pub struct SlackClient {
     http: reqwest::blocking::Client,
     token: String,
+    base: String,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -127,7 +135,16 @@ impl SlackClient {
                 .build()
                 .expect("reqwest client"),
             token: token.into(),
+            base: api_base(),
         }
+    }
+
+    /// Constructor with an explicit API base — for tests and for a
+    /// future self-hosted gateway.
+    pub fn with_base(token: impl Into<String>, base: impl Into<String>) -> Self {
+        let mut c = Self::new(token);
+        c.base = base.into();
+        c
     }
 
     /// Reads `SLACK_BOT_TOKEN` from the environment — populated by
@@ -143,7 +160,7 @@ impl SlackClient {
     fn call(&self, method: &str, body: &Value) -> Result<Value, SlackError> {
         let resp = self
             .http
-            .post(format!("{API}/{method}"))
+            .post(format!("{}/{method}", self.base))
             .bearer_auth(&self.token)
             .json(body)
             .send()?;
@@ -248,5 +265,169 @@ impl SlackClient {
         }
         let v = self.call("chat.postMessage", &body)?;
         Ok(v["ts"].as_str().unwrap_or_default().to_string())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::{BufRead, BufReader, Read, Write};
+    use std::net::TcpListener;
+    use std::sync::mpsc;
+
+    /// Minimal stub Slack API: one thread, serves each queued response
+    /// to whichever request arrives. Asserts the bearer token rides.
+    struct Stub {
+        base: String,
+        seen: mpsc::Receiver<String>,
+    }
+
+    impl Stub {
+        /// `routes` — (path-suffix, status, headers, body) tuples served
+        /// in request order.
+        fn start(routes: Vec<(&'static str, u16, Vec<(&'static str, &'static str)>, &'static str)>) -> Self {
+            let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+            let base = format!("http://{}", listener.local_addr().unwrap());
+            let (tx, seen) = mpsc::channel();
+            std::thread::spawn(move || {
+                for (suffix, status, headers, body) in routes {
+                    let (stream, _) = listener.accept().unwrap();
+                    let mut reader = BufReader::new(stream);
+                    // Read request line + headers + fixed body.
+                    let mut request = String::new();
+                    let mut content_length = 0usize;
+                    loop {
+                        let mut line = String::new();
+                        reader.read_line(&mut line).unwrap();
+                        let l = line.trim().to_string();
+                        if l.is_empty() {
+                            break;
+                        }
+                        if let Some(v) = l.to_ascii_lowercase().strip_prefix("content-length: ") {
+                            content_length = v.trim().parse().unwrap_or(0);
+                        }
+                        request.push_str(&l);
+                        request.push(' ');
+                    }
+                    let mut buf = vec![0u8; content_length];
+                    reader.read_exact(&mut buf).unwrap();
+                    request.push_str(&String::from_utf8_lossy(&buf));
+                    assert!(
+                        request.contains(suffix),
+                        "stub expected path *{suffix}, got request: {request}"
+                    );
+                    tx.send(request).unwrap();
+                    let mut stream = reader.into_inner();
+                    let status_text = match status {
+                        200 => "OK",
+                        429 => "Too Many Requests",
+                        _ => "Error",
+                    };
+                    let mut resp = format!(
+                        "HTTP/1.1 {status} {status_text}\r\ncontent-type: application/json\r\ncontent-length: {}\r\n",
+                        body.len()
+                    );
+                    for (k, v) in headers {
+                        resp.push_str(&format!("{k}: {v}\r\n"));
+                    }
+                    resp.push_str("\r\n");
+                    resp.push_str(body);
+                    stream.write_all(resp.as_bytes()).unwrap();
+                }
+            });
+            Self { base, seen }
+        }
+    }
+
+    #[test]
+    fn check_access_parses_auth_test() {
+        let stub = Stub::start(vec![(
+            "auth.test",
+            200,
+            vec![],
+            r#"{"ok":true,"url":"https://floodcaster.slack.com/","team":"Floodcaster","user":"tidybot","user_id":"U1","team_id":"T1","bot_id":"B1"}"#,
+        )]);
+        let client = SlackClient::with_base("xoxb-test", &stub.base);
+        let a = client.check_access().unwrap();
+        assert_eq!(a.team, "Floodcaster");
+        assert_eq!(a.bot_id, "B1");
+        // Bearer token must ride the request.
+        let req = stub.seen.recv().unwrap();
+        assert!(req.contains("authorization: Bearer xoxb-test"), "{req}");
+    }
+
+    #[test]
+    fn ok_false_inside_200_is_api_error() {
+        let stub = Stub::start(vec![(
+            "conversations.history",
+            200,
+            vec![],
+            r#"{"ok":false,"error":"channel_not_found"}"#,
+        )]);
+        let client = SlackClient::with_base("xoxb-test", &stub.base);
+        let err = client.read_channel("C999", 10, "").unwrap_err();
+        assert_eq!(err.code(), "tidy-slack/api");
+        assert_eq!(err.group(), "fix_the_input");
+        assert!(err.to_string().contains("channel_not_found"));
+    }
+
+    #[test]
+    fn rate_limit_reads_retry_after() {
+        let stub = Stub::start(vec![(
+            "conversations.list",
+            429,
+            vec![("retry-after", "17")],
+            "{}",
+        )]);
+        let client = SlackClient::with_base("xoxb-test", &stub.base);
+        match client.list_channels(10, "") {
+            Err(SlackError::RateLimited { retry_after_secs }) => {
+                assert_eq!(retry_after_secs, 17)
+            }
+            other => panic!("expected RateLimited, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn channels_page_carries_cursor() {
+        let stub = Stub::start(vec![(
+            "conversations.list",
+            200,
+            vec![],
+            r#"{"ok":true,"channels":[{"id":"C1","name":"general","is_member":true,"num_members":5}],"response_metadata":{"next_cursor":"dGVhbQ=="}}"#,
+        )]);
+        let client = SlackClient::with_base("xoxb-test", &stub.base);
+        let page = client.list_channels(10, "").unwrap();
+        assert_eq!(page.items.len(), 1);
+        assert_eq!(page.items[0].name, "general");
+        assert_eq!(page.next_cursor, "dGVhbQ==");
+        // Request body carried limit + cursor + types.
+        let req = stub.seen.recv().unwrap();
+        assert!(req.contains("\"limit\":10"), "{req}");
+    }
+
+    #[test]
+    fn write_message_returns_ts_and_threads() {
+        let stub = Stub::start(vec![(
+            "chat.postMessage",
+            200,
+            vec![],
+            r#"{"ok":true,"channel":"C1","ts":"1700000000.000100","message":{"text":"hi"}}"#,
+        )]);
+        let client = SlackClient::with_base("xoxb-test", &stub.base);
+        let ts = client
+            .write_message("C1", "hi", Some("1700000000.000001"))
+            .unwrap();
+        assert_eq!(ts, "1700000000.000100");
+        let req = stub.seen.recv().unwrap();
+        assert!(req.contains("thread_ts"), "{req}");
+    }
+
+    #[test]
+    fn missing_token_is_namespaced() {
+        // From a token-less environment the error carries code + group.
+        let e = SlackError::TokenMissing;
+        assert_eq!(e.code(), "tidy-slack/token_missing");
+        assert_eq!(e.group(), "ask_for_permission");
     }
 }
