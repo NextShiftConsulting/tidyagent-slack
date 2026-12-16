@@ -36,6 +36,18 @@ on 2026-12-17:
 | `access` | `tidy-check-access`, `check_access` | Accept as the object noun for "the token and scopes this workspace granted". Alternatives considered: `token` (names the secret, not the state), `provider` (too broad). |
 | `channel`, `thread` | recipe objects, Slack domain nouns | Slack-native terms; no glossary word covers them. Recommend accepting as domain vocabulary. |
 
+## Decided: cookbook shape
+
+Rudy, 2026-12-17: `tidyagent-slack` is **Rust binaries**. Each recipe is a
+crate under `crates/`, built to `tidy-<verb>-<object>` executables.
+
+This differs from the minifig-vision cookbook layout
+(`cookbooks/<name>/cookbook.toml` + `recipes/<task>/recipe.toml`, run by
+`mf cookbook run`, NEX-327). That layout serves declarative recipes
+consumed by a launcher; this cookbook supplies a provider to the
+`communication` capability, and its recipes need compiled HTTP, auth and
+error handling. The two shapes coexist; no merge is proposed.
+
 ## Choices made to avoid new words
 
 - Posting a message uses `write` (export results), not `send` — `send` is
