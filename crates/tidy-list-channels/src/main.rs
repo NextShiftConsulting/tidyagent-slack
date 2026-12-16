@@ -34,10 +34,7 @@ fn main() -> ExitCode {
         match client.list_channels(args.limit, &cursor) {
             Ok(page) => {
                 for c in &page.items {
-                    println!(
-                        "{}\t{}\tmembers={}\tarchived={}",
-                        c.id, c.name, c.num_members, c.is_archived
-                    );
+                    println!("{}", serde_json::to_string(c).unwrap());
                 }
                 if !args.all || page.next_cursor.is_empty() {
                     if !page.next_cursor.is_empty() {

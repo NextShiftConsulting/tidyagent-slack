@@ -49,7 +49,13 @@ fn main() -> ExitCode {
 
     match client.write_message(&args.channel, &text, args.thread.as_deref()) {
         Ok(ts) => {
-            println!("{ts}");
+            println!(
+                "{}",
+                serde_json::to_string(&serde_json::json!({
+                    "channel": args.channel, "ts": ts
+                }))
+                .unwrap()
+            );
             ExitCode::SUCCESS
         }
         Err(e) => {

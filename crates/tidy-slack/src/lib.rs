@@ -282,10 +282,12 @@ mod tests {
         seen: mpsc::Receiver<String>,
     }
 
+    /// One canned response: (path-suffix, status, extra headers, body).
+    type Route = (&'static str, u16, Vec<(&'static str, &'static str)>, &'static str);
+
     impl Stub {
-        /// `routes` — (path-suffix, status, headers, body) tuples served
-        /// in request order.
-        fn start(routes: Vec<(&'static str, u16, Vec<(&'static str, &'static str)>, &'static str)>) -> Self {
+        /// `routes` — served in request order.
+        fn start(routes: Vec<Route>) -> Self {
             let listener = TcpListener::bind("127.0.0.1:0").unwrap();
             let base = format!("http://{}", listener.local_addr().unwrap());
             let (tx, seen) = mpsc::channel();
