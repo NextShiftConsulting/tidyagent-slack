@@ -7,6 +7,7 @@ version = "0.1.0"
 edition = "2024"
 license = "Apache-2.0"
 publish = false
+repository = "https://github.com/NextShiftConsulting/tidyagent-slack"
 
 [workspace.dependencies]
 tidy-slack = { path = "crates/tidy-slack" }
@@ -15,3 +16,8 @@ serde_json = "1"
 thiserror = "2"
 reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
 clap = { version = "4", features = ["derive"] }
+
+# The profile that 'dist' will build with
+[profile.dist]
+inherits = "release"
+lto = "thin"
