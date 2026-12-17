@@ -34,16 +34,13 @@ page.
 
 ## Credentials
 
-Every recipe reads `SLACK_BOT_TOKEN` from its environment. Set it any
-way you like:
+Every recipe reads `SLACK_BOT_TOKEN` from its environment. Let a
+credential service put it there when the recipe starts. If you do not
+have one, use a password manager that can start a program with a key
+in its environment.
 
-```bash
-export SLACK_BOT_TOKEN=xoxb-…        # direct
-tidy-list-channels
-```
-
-A credential service can inject the same variable at launch — the
-recipe only ever sees its environment.
+Do not put the key in a file or type it into a command: the shell
+saves what you type.
 
 Required token: a Slack **bot token** (`xoxb-…`) with scopes
 `channels:read`, `channels:history`, `chat:write`
