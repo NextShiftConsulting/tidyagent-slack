@@ -12,7 +12,7 @@ use serde_json::{Value, json};
 const API: &str = "https://slack.com/api";
 
 /// Domain tag — disambiguates same-named recipes across cookbooks.
-/// Emitted by `tidy-check-access` so the caller knows which
+/// Emitted by `tidy-check-slack` so the caller knows which
 /// implementation answered.
 pub const DOMAIN: &str = "slack";
 
@@ -20,7 +20,7 @@ pub const DOMAIN: &str = "slack";
 /// the greppable credential surface (see docs/ADDING-A-RECIPE.md).
 pub const ENV_VARS: &[&str] = &["SLACK_BOT_TOKEN", "TIDY_SLACK_API"];
 
-/// The shared probe contract. Every cookbook's `tidy-check-access`
+/// The shared probe contract. Every cookbook's `tidy-check-<domain>`
 /// emits this exact string, which makes the rule "same name ⇒ same
 /// contract" machine-checkable across cookbooks.
 pub const PROBE_CONTRACT: &str = "prove-credential-name-identity";

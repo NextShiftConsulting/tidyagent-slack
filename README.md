@@ -52,7 +52,7 @@ Required token: a Slack **bot token** (`xoxb-…`) with scopes
 
 | Recipe | Slack method | Side effects |
 |---|---|---|
-| `tidy-check-access` | `auth.test` | None. Proves the token; names the workspace and bot. |
+| `tidy-check-slack` | `auth.test` | None. Proves the token; names the workspace and bot. |
 | `tidy-list-channels` | `conversations.list` | None. `--all` follows cursors. |
 | `tidy-read-channel` | `conversations.history` | None. One message per line. |
 | `tidy-read-thread` | `conversations.replies` | None. First line is the parent message. |
@@ -72,7 +72,7 @@ Required token: a Slack **bot token** (`xoxb-…`) with scopes
 ## Examples
 
 ```bash
-tidy-check-access
+tidy-check-slack
 # {"ok":true,"url":"https://example.slack.com/","team":"Example","user":"tidybot", ...}
 
 tidy-list-channels --limit 2

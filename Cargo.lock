@@ -956,7 +956,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "tidy-check-access"
+name = "tidy-check-slack"
 version = "0.1.0"
 dependencies = [
  "clap",
