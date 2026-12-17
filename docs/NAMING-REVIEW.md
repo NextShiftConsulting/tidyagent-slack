@@ -29,7 +29,7 @@ on 2026-12-17:
   names and ecosystems: `jonthegeek/tidyslack` (R) and
   `0b10011/tidy_slack` (archived). No collision with `tidy-slack`.
 
-## Not in glossary — sent to Rudy
+## Not in glossary — sent to the maintainer
 
 | Word | Where used | Proposal |
 |---|---|---|
@@ -38,7 +38,7 @@ on 2026-12-17:
 
 ## Decided: cookbook shape
 
-Rudy, 2026-12-17: `tidyagent-slack` is **Rust binaries**. Each recipe is a
+(maintainer, 2026-12-17): `tidyagent-slack` is **Rust binaries**. Each recipe is a
 crate under `crates/`, built to `tidy-<verb>-<object>` executables.
 
 This differs from the minifig-vision cookbook layout
