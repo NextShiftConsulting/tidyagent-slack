@@ -92,16 +92,19 @@ tidy-write-message C01 --text "status: green"
 tidy-read-thread C01 1700000001.000200
 ```
 
-## Adding a recipe
+## Adding new recipes
 
-See [docs/ADDING-A-RECIPE.md](docs/ADDING-A-RECIPE.md). Public names are
-reviewed against [docs/NAMING-REVIEW.md](docs/NAMING-REVIEW.md).
+A recipe is one small program that wraps one API call — adding one
+is the normal way to make this cookbook do more, not a big rewrite.
+[docs/ADDING-A-RECIPE.md](docs/ADDING-A-RECIPE.md) walks through a
+whole example end to end; public names are reviewed against
+[docs/NAMING-REVIEW.md](docs/NAMING-REVIEW.md). Share what you build
+by opening a pull request — or publish your own `tidyagent-<domain>`
+repository and `tidy-get` installs it the same way.
 
-## Development
-
-Only needed if you want to change this code — you can skip the rest
-of the page otherwise. `cargo clippy` checks the code for problems;
-`cargo test` runs the tests that prove it still works:
+To check your work before sending it — `cargo clippy` checks the
+code for problems and `cargo test` runs the tests that prove it
+still works:
 
 ```bash
 cargo clippy --workspace --all-targets --all-features -- -D warnings
