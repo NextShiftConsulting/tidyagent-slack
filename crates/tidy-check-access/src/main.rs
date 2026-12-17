@@ -20,7 +20,15 @@ fn main() -> ExitCode {
     };
     match client.check_access() {
         Ok(a) => {
-            println!("{}", serde_json::to_string_pretty(&a).unwrap());
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&serde_json::json!({
+                    "domain": tidy_slack::DOMAIN,
+                    "contract": tidy_slack::PROBE_CONTRACT,
+                    "access": a,
+                }))
+                .unwrap()
+            );
             ExitCode::SUCCESS
         }
         Err(e) => {
