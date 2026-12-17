@@ -283,7 +283,12 @@ mod tests {
     }
 
     /// One canned response: (path-suffix, status, extra headers, body).
-    type Route = (&'static str, u16, Vec<(&'static str, &'static str)>, &'static str);
+    type Route = (
+        &'static str,
+        u16,
+        Vec<(&'static str, &'static str)>,
+        &'static str,
+    );
 
     impl Stub {
         /// `routes` — served in request order.
