@@ -14,10 +14,21 @@ providers of the `communication` capability.
 
 ## Install
 
-`tidy-get` (in
-[tidyagent](https://github.com/NextShiftConsulting/tidyagent))
-installs all of these recipes as ready-made binaries. Each recipe
-also has its own installer on the
+**Windows** — PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -c "irm https://github.com/NextShiftConsulting/tidyagent-slack/releases/download/v0.1.0/tidy-check-slack-installer.ps1 | iex"
+```
+
+**macOS / Linux**:
+
+```bash
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/NextShiftConsulting/tidyagent-slack/releases/download/v0.1.0/tidy-check-slack-installer.sh | sh
+```
+
+That installs `tidy-check-slack`. Swap the recipe name for the
+others — `tidy-list-channels`, `tidy-write-message`, and so on;
+every recipe has an installer on the
 [Releases](https://github.com/NextShiftConsulting/tidyagent-slack/releases)
 page.
 
