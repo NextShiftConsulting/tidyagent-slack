@@ -8,7 +8,7 @@ thin: all HTTP, auth, pagination and error handling live in the
 
 1. **Check the name.** Recipe names are `tidy-<verb>-<object>` using
    glossary verbs (`check`, `list`, `read`, `write`…). If no glossary
-   verb covers the action, stop — a new word needs Rudy's decision
+   verb covers the action, stop — a new word needs the maintainer's decision
    before it ships (see NAMING-REVIEW.md).
 2. **Add the engine call** in `tidy-slack` — one method on
    `SlackClient` returning typed data (`Channel`, `Message`, `Page<T>`,
