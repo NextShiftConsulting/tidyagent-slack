@@ -16,8 +16,8 @@ providers of the `communication` capability.
 
 `tidy-get` (in
 [tidyagent](https://github.com/NextShiftConsulting/tidyagent))
-installs all of these recipes as ready-made binaries — no Rust
-needed. Each recipe also has its own installer on the
+installs all of these recipes as ready-made binaries. Each recipe
+also has its own installer on the
 [Releases](https://github.com/NextShiftConsulting/tidyagent-slack/releases)
 page.
 
