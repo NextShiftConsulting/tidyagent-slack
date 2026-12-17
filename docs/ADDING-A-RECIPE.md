@@ -24,6 +24,14 @@ thin: all HTTP, auth, pagination and error handling live in the
 5. **Update NAMING-REVIEW.md** with the new names, collision checks and
    any open words.
 
+## The environment rule
+
+Every `std::env::var` read lives in the engine's `from_env` — nowhere
+else. That makes the cookbook's credential surface enumerable by a
+static `rg 'env::var'` scan. A recipe that reads the environment
+directly breaks the invariant: add the variable to `from_env` and pass
+the value through.
+
 ## What not to do
 
 - No credentials in code, config or logs. `SlackClient::from_env()`
