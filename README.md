@@ -21,20 +21,6 @@ needed. Each recipe also has its own installer on the
 [Releases](https://github.com/NextShiftConsulting/tidyagent-slack/releases)
 page.
 
-## Build and run
-
-```bash
-cargo build                      # debug binaries
-cargo build --release            # release binaries
-```
-
-Binaries land in `target/<profile>/` (or `$CARGO_TARGET_DIR/<profile>/`
-when that variable is set). Each recipe is also installable:
-
-```bash
-cargo install --path crates/tidy-list-channels
-```
-
 ## Credentials
 
 Every recipe reads `SLACK_BOT_TOKEN` from its environment. Set it any
@@ -101,6 +87,14 @@ whole example end to end; public names are reviewed against
 [docs/NAMING-REVIEW.md](docs/NAMING-REVIEW.md). Share what you build
 by opening a pull request — or publish your own `tidyagent-<domain>`
 repository and `tidy-get` installs it the same way.
+
+You need [Rust](https://rustup.rs) installed to work on this repo.
+Clone it, then:
+
+```bash
+cargo build                      # build all recipes
+cargo install --path crates/tidy-list-channels   # install one
+```
 
 To check your work before sending it — `cargo clippy` checks the
 code for problems and `cargo test` runs the tests that prove it
