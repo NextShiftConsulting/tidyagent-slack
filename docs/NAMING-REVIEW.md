@@ -9,7 +9,7 @@ Review against `NextShiftConsulting/tidyagent`:
 |---|---|---|---|
 | Cookbook | `tidyagent-slack` | `tidyagent-<domain>` | Pass |
 | Engine crate | `tidy-slack` | `tidy-<thing>` | Pass |
-| Recipe | `tidy-check-access` | `tidy-<verb>-<object>`; verb `check` is glossary §1 | Pass, object open (below) |
+| Recipe | `tidy-check-slack` | `tidy-<verb>-<object>`; verb `check` is glossary §1 | Pass, object open (below) |
 | Recipe | `tidy-list-channels` | verb `list`, object is a noun | Pass |
 | Recipe | `tidy-read-channel` | verb `read` is glossary §3 | Pass |
 | Recipe | `tidy-read-thread` | verb `read` | Pass |
@@ -33,7 +33,7 @@ on 2026-12-17:
 
 | Word | Where used | Proposal |
 |---|---|---|
-| `access` | `tidy-check-access`, `check_access` | Accept as the object noun for "the token and scopes this workspace granted". Alternatives considered: `token` (names the secret, not the state), `provider` (too broad). |
+| `access` | `tidy-check-slack`, `check_access` | Accept as the object noun for "the token and scopes this workspace granted". Alternatives considered: `token` (names the secret, not the state), `provider` (too broad). |
 | `channel`, `thread` | recipe objects, Slack domain nouns | Slack-native terms; no glossary word covers them. Recommend accepting as domain vocabulary. |
 
 ## Decided: cookbook shape
