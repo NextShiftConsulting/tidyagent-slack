@@ -12,6 +12,20 @@ repository). These recipes run standalone today: they need only a Slack
 bot token. When TidyAgent's ports exist, the same calls bind as
 providers of the `communication` capability.
 
+## Surfaces
+
+Two paths into Slack, same API and same credential plane:
+
+- **This cookbook** — `tidy-*` binaries. Use it for scripts, lanes,
+  headless agents, and anywhere an MCP host isn't wired.
+- **Slack MCP servers** — conversational tools. Inside Next Shift
+  Consulting the read and write paths are split across servers
+  (read-only channel/history tools; a separate
+  `conversations_add_message` write tool). Use them inside
+  MCP-capable agents.
+
+Headless → cookbook; interactive → MCP.
+
 ## Build and run
 
 ```bash
