@@ -12,6 +12,15 @@ repository). These recipes run standalone today: they need only a Slack
 bot token. When TidyAgent's ports exist, the same calls bind as
 providers of the `communication` capability.
 
+## Install
+
+`tidy-get` (in
+[tidyagent](https://github.com/NextShiftConsulting/tidyagent))
+installs all of these recipes as ready-made binaries — no Rust
+needed. Each recipe also has its own installer on the
+[Releases](https://github.com/NextShiftConsulting/tidyagent-slack/releases)
+page.
+
 ## Build and run
 
 ```bash
@@ -36,13 +45,8 @@ export SLACK_BOT_TOKEN=xoxb-…        # direct
 tidy-list-channels
 ```
 
-Inside Next Shift Consulting the token arrives through the
-`r-swarm-auth` credential gateway instead — same variable, injected at
-launch:
-
-```bash
-r-swarm-auth run --env SLACK_BOT_TOKEN=<logical-name> -- tidy-list-channels
-```
+A credential service can inject the same variable at launch — the
+recipe only ever sees its environment.
 
 Required token: a Slack **bot token** (`xoxb-…`) with scopes
 `channels:read`, `channels:history`, `chat:write`
