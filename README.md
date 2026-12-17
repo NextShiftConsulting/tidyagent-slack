@@ -99,6 +99,10 @@ reviewed against [docs/NAMING-REVIEW.md](docs/NAMING-REVIEW.md).
 
 ## Development
 
+Only needed if you want to change this code — you can skip the rest
+of the page otherwise. `cargo clippy` checks the code for problems;
+`cargo test` runs the tests that prove it still works:
+
 ```bash
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo test --workspace --all-features
